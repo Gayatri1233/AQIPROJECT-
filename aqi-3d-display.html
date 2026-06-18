@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQI Dashboard - Ahmedabad | 3D Glassmorphism</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS VARIABLES & RESET
+           ============================================ */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --dark-gradient: linear-gradient(135deg, #0c0c1d 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #1a1a2e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-bg-hover: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-border-glow: rgba(0, 212, 255, 0.4);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --accent-cyan: #00d4ff;
+            --accent-green: #00e676;
+            --accent-yellow: #ffeb3b;
+            --accent-orange: #ff9800;
+            --accent-red: #f44336;
+            --accent-purple: #9c27b0;
+            --accent-dark-red: #7f0000;
+            
+            /* AQI Category Colors */
+            --aqi-good: #00e676;
+            --aqi-moderate: #ffeb3b;
+            --aqi-unhealthy-sensitive: #ff9800;
+            --aqi-unhealthy: #f44336;
+            --aqi-very-unhealthy: #9c27b0;
+            --aqi-hazardous: #7f0000;
+            
+            /* Spacing */
+            --spacing-xs: 5px;
+            --spacing-sm: 10px;
+            --spacing-md: 15px;
+            --spacing-lg: 20px;
+            --spacing-xl: 30px;
+            --spacing-xxl: 50px;
+            
+            /* Border Radius */
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 20px;
+            --radius-xl: 25px;
+            --radius-round: 50%;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: var(--dark-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           ANIMATED BACKGROUND PARTICLES (CSS Only)
+           ============================================ */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 212, 255, 0.15);
+            animation: floatParticle 20s infinite ease-in-out;
+        }
+
+        .particle:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-duration: 25s; }
+        .particle:nth-child(2) { width: 60px; height: 60px; top: 60%; left: 80%; animation-duration: 20s; animation-delay: -5s; }
+        .particle:nth-child(3) { width: 100px; height: 100px; top: 80%; left: 20%; animation-duration: 30s; animation-delay: -10s; }
+        .particle:nth-child(4) { width: 40px; height: 40px; top: 30%; left: 70%; animation-duration: 18s; animation-delay: -3s; }
+        .particle:nth-child(5) { width: 70px; height: 70px; top: 50%; left: 40%; animation-duration: 22s; animation-delay: -7s; }
+        .particle:nth-child(6) { width: 50px; height: 50px; top: 20%; left: 90%; animation-duration: 28s; animation-delay: -12s; }
+        .particle:nth-child(7) { width: 90px; height: 90px; top: 70%; left: 60%; animation-duration: 24s; animation-delay: -8s; }
+        .particle:nth-child(8) { width: 35px; height: 35px; top: 40%; left: 5%; animation-duration: 16s; animation-delay: -2s; }
+
+        @keyframes floatParticle {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            25% { transform: translate(30px, -40px) scale(1.1); opacity: 0.5; }
+            50% { transform: translate(-20px, 30px) scale(0.9); opacity: 0.4; }
+            75% { transform: translate(40px, 20px) scale(1.05); opacity: 0.6; }
+        }
+
+        /* ============================================
+           MAIN CONTAINER
+           ============================================ */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-lg) var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px var(--glass-shadow),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .header-icon {
+            font-size: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #00ff88, #00d4ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 200% center; }
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-badge {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================
+           DASHBOARD GRID
+           ============================================ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        /* ============================================
+           GLASS CARD
+           ============================================ */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px var(--glass-shadow),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: var(--spacing-xl);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.03) 50%,
+                transparent 70%
+            );
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                        0 0 30px rgba(0, 212, 255, 0.1);
+            border-color: var(--glass-border-glow);
+        }
+
+        .glass-card:hover::before {
+            animation: cardShimmer 3s ease-in-out;
+        }
+
+        @keyframes cardShimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .card-title .icon {
+            font-size: 1.1rem;
+        }
+
+        /* ============================================
+           MAIN AQI DISPLAY (Full Width)
+           ============================================ */
+        .aqi-main-card {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xxl);
+            text-align: center;
+        }
+
+        .aqi-city-name {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .aqi-date {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        /* 3D AQI Circle */
+        .aqi-circle-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .aqi-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            /* 3D layered circle effect */
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                conic-gradient(var(--aqi-moderate) 0deg, var(--aqi-moderate) calc(var(--aqi-angle, 90deg)), rgba(255,255,255,0.05) calc(var(--aqi-angle, 90deg)));
+            box-shadow: 
+                0 0 60px rgba(255, 235, 59, 0.3),
+                0 0 120px rgba(255, 235, 59, 0.1),
+                inset 0 0 60px rgba(0,0,0,0.3),
+                inset 0 2px 0 rgba(255,255,255,0.2);
+            animation: circleGlow 3s ease-in-out infinite;
+        }
+
+        .aqi-circle::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.4);
+            z-index: 1;
+        }
+
+        @keyframes circleGlow {
+            0%, 100% { box-shadow: 0 0 60px rgba(255, 235, 59, 0.3), 0 0 120px rgba(255, 235, 59, 0.1), inset 0 0 60px rgba(0,0,0,0.3); }
+            50% { box-shadow: 0 0 80px rgba(255, 235, 59, 0.5), 0 0 160px rgba(255, 235, 59, 0.2), inset 0 0 60px rgba(0,0,0,0.3); }
+        }
+
+        .aqi-value {
+            position: relative;
+            z-index: 2;
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            color: var(--aqi-moderate);
+            text-shadow: 0 0 30px rgba(255, 235, 59, 0.5);
+        }
+
+        .aqi-unit {
+            position: relative;
+            z-index: 2;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .aqi-category-badge {
+            display: inline-block;
+            padding: var(--spacing-sm) var(--spacing-xl);
+            background: rgba(255, 235, 59, 0.15);
+            border: 1px solid rgba(255, 235, 59, 0.4);
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--aqi-moderate);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: var(--spacing-md);
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* ============================================
+           POLLUTANT CARDS
+           ============================================ */
+        .pollutant-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .pollutant-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pollutant-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--pollutant-color, var(--accent-cyan));
+            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+        }
+
+        .pollutant-item:hover {
+            transform: translateY(-5px) scale(1.03);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--pollutant-color, var(--accent-cyan));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .pollutant-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .pollutant-full-name {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .pollutant-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .pollutant-unit {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        /* Progress bar for pollutant level */
+        .pollutant-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: var(--spacing-sm);
+            overflow: hidden;
+        }
+
+        .pollutant-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: var(--pollutant-color, var(--accent-cyan));
+            transition: width 1s ease;
+            box-shadow: 0 0 10px var(--pollutant-color, var(--accent-cyan));
+        }
+
+        /* ============================================
+           HEALTH RECOMMENDATIONS
+           ============================================ */
+        .health-section {
+            grid-column: 1 / -1;
+        }
+
+        .health-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .health-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            border-left: 4px solid var(--accent-cyan);
+            transition: all 0.3s ease;
+        }
+
+        .health-card:hover {
+            transform: translateX(10px);
+            background: rgba(255, 255, 255, 0.08);
+            border-left-color: var(--accent-green);
+        }
+
+        .health-card h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .health-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ============================================
+           HISTORICAL DATA CARDS
+           ============================================ */
+        .historical-section {
+            grid-column: 1 / -1;
+        }
+
+        .historical-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .history-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-md);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .history-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--glass-border-glow);
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .history-aqi {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .history-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        /* ============================================
+           AQI SCALE INDICATOR
+           ============================================ */
+        .aqi-scale {
+            grid-column: 1 / -1;
+        }
+
+        .scale-bar {
+            display: flex;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: var(--spacing-sm);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .scale-segment {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: rgba(0,0,0,0.7);
+            transition: all 0.3s ease;
+        }
+
+        .scale-segment:hover {
+            transform: scaleY(1.2);
+        }
+
+        .scale-segment.good { background: var(--aqi-good); }
+        .scale-segment.moderate { background: var(--aqi-moderate); }
+        .scale-segment.unhealthy-sensitive { background: var(--aqi-unhealthy-sensitive); }
+        .scale-segment.unhealthy { background: var(--aqi-unhealthy); color: white; }
+        .scale-segment.very-unhealthy { background: var(--aqi-very-unhealthy); color: white; }
+        .scale-segment.hazardous { background: var(--aqi-hazardous); color: white; }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Current position indicator */
+        .scale-indicator {
+            display: flex;
+            align-items: center;
+            margin-top: var(--spacing-sm);
+        }
+
+        .scale-pointer {
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 12px solid var(--text-primary);
+            margin-right: var(--spacing-sm);
+        }
+
+        .scale-current {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        .footer {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: var(--spacing-xl);
+        }
+
+        .footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 1200px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .aqi-main-card,
+            .health-section,
+            .historical-section,
+            .aqi-scale {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--spacing-md);
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .pollutant-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .aqi-circle-container {
+                width: 200px;
+                height: 200px;
+            }
+
+            .aqi-value {
+                font-size: 3.5rem;
+            }
+
+            .main-container {
+                padding: var(--spacing-md);
+            }
+
+            .glass-card {
+                padding: var(--spacing-lg);
+            }
+
+            .aqi-main-card {
+                padding: var(--spacing-lg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pollutant-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--spacing-sm);
+            }
+
+            .aqi-circle-container {
+                width: 170px;
+                height: 170px;
+            }
+
+            .aqi-value {
+                font-size: 3rem;
+            }
+
+            .health-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .historical-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ============================================
+           SCROLLBAR STYLING
+           ============================================ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00b8d4;
+        }
+
+        /* ============================================
+           ANIMATION DELAYS FOR CARDS
+           ============================================ */
+        .glass-card:nth-child(1) { animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .glass-card:nth-child(2) { animation: fadeInUp 0.6s ease-out 0.2s both; }
+        .glass-card:nth-child(3) { animation: fadeInUp 0.6s ease-out 0.3s both; }
+        .glass-card:nth-child(4) { animation: fadeInUp 0.6s ease-out 0.4s both; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           CSS-ONLY TOOLTIP
+           ============================================ */
+        .pollutant-item .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .pollutant-item:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+            bottom: calc(100% + 10px);
+        }
+
+        /* ============================================
+           3D FLOATING EFFECT
+           ============================================ */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Data source info */
+        .data-source {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: var(--spacing-md);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Particles -->
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="main-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">
+                <span class="header-icon">🌍</span>
+                <div>
+                    <h1>AQI Dashboard</h1>
+                    <div class="header-subtitle">Real-time Air Quality Monitoring</div>
+                </div>
+            </div>
+            <div class="header-badge">📍 Ahmedabad, India</div>
+        </header>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            
+            <!-- Main AQI Display Card -->
+            <div class="glass-card aqi-main-card">
+                <div class="aqi-city-name">Ahmedabad</div>
+                <div class="aqi-date">📅 January 15, 2024 | 🕐 14:00 IST</div>
+                
+                <div class="aqi-circle-container">
+                    <div class="aqi-circle" style="--aqi-angle: 108deg;">
+                        <div class="aqi-value">108</div>
+                        <div class="aqi-unit">AQI (PM2.5)</div>
+                    </div>
+                </div>
+                
+                <div class="aqi-category-badge" style="color: var(--aqi-unhealthy-sensitive); background: rgba(255, 152, 0, 0.15); border-color: rgba(255, 152, 0, 0.4);">
+                    ⚠️ Unhealthy for Sensitive Groups
+                </div>
+            </div>
+
+            <!-- Pollutant Levels Card -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <span class="icon">🧪</span>
+                    Pollutant Levels
+                </div>
+                <div class="pollutant-grid">
+                    <!-- PM2.5 -->
+                    <div class="pollutant-item" style="--pollutant-color: #f44336;">
+                        <div class="pollutant-name">PM2.5</div>
+                        <div class="pollutant-full-name">Fine Particles</div>
+                        <div class="pollutant-value">68<span class="pollutant-unit">μg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 68%;"></div>
+                        </div>
+                        <div class="tooltip">⚠️ Above safe limit</div>
+                    </div>
+
+                    <!-- PM10 -->
+                    <div class="pollutant-item" style="--pollutant-color: #ff9800;">
+                        <div class="pollutant-name">PM10</div>
+                        <div class="pollutant-full-name">Coarse Particles</div>
+                        <div class="pollutant-value">142<span class="pollutant-unit">μg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 71%;"></div>
+                        </div>
+                        <div class="tooltip">⚠️ Elevated levels</div>
+                    </div>
+
+                    <!-- NO2 -->
+                    <div class="pollutant-item" style="--pollutant-color: #ffeb3b;">
+                        <div class="pollutant-name">NO₂</div>
+                        <div class="pollutant-full-name">Nitrogen Dioxide</div>
+                        <div class="pollutant-value">48<span class="pollutant-unit">μg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 48%;"></div>
+                        </div>
+                        <div class="tooltip">Moderate levels</div>
+                    </div>
+
+                    <!-- SO2 -->
+                    <div class="pollutant-item" style="--pollutant-color: #00e676;">
+                        <div class="pollutant-name">SO₂</div>
+                        <div class="pollutant-full-name">Sulfur Dioxide</div>
+                        <div class="pollutant-value">12<span class="pollutant-unit">μg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 16%;"></div>
+                        </div>
+                        <div class="tooltip">✅ Within safe limits</div>
+                    </div>
+
+                    <!-- CO -->
+                    <div class="pollutant-item" style="--pollutant-color: #00d4ff;">
+                        <div class="pollutant-name">CO</div>
+                        <div class="pollutant-full-name">Carbon Monoxide</div>
+                        <div class="pollutant-value">1.2<span class="pollutant-unit">mg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 30%;"></div>
+                        </div>
+                        <div class="tooltip">✅ Good levels</div>
+                    </div>
+
+                    <!-- O3 -->
+                    <div class="pollutant-item" style="--pollutant-color: #9c27b0;">
+                        <div class="pollutant-name">O₃</div>
+                        <div class="pollutant-full-name">Ozone</div>
+                        <div class="pollutant-value">52<span class="pollutant-unit">μg/m³</span></div>
+                        <div class="pollutant-bar">
+                            <div class="pollutant-bar-fill" style="width: 43%;"></div>
+                        </div>
+                        <div class="tooltip">Moderate levels</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AQI Scale Card -->
+            <div class="glass-card aqi-scale">
+                <div class="card-title">
+                    <span class="icon">📊</span>
+                    AQI Scale Reference
+                </div>
+                <div class="scale-bar">
+                    <div class="scale-segment good">Good<br>0-50</div>
+                    <div class="scale-segment moderate">Moderate<br>51-100</div>
+                    <div class="scale-segment unhealthy-sensitive">Sensitive<br>101-150</div>
+                    <div class="scale-segment unhealthy">Unhealthy<br>151-200</div>
+                    <div class="scale-segment very-unhealthy">Very Unhealthy<br>201-300</div>
+                    <div class="scale-segment hazardous">Hazardous<br>301+</div>
+                </div>
+                <div class="scale-labels">
+                    <span>0</span>
+                    <span>50</span>
+                    <span>100</span>
+                    <span>150</span>
+                    <span>200</span>
+                    <span>300</span>
+                    <span>500</span>
+                </div>
+                <div class="scale-indicator">
+                    <div class="scale-pointer" style="color: var(--aqi-unhealthy-sensitive);"></div>
+                    <span class="scale-current">Current AQI: <strong style="color: var(--aqi-unhealthy-sensitive);">108</strong> — Sensitive groups should reduce prolonged outdoor exertion</span>
+                </div>
+            </div>
+
+            <!-- Health Recommendations -->
+            <div class="glass-card health-section">
+                <div class="card-title">
+                    <span class="icon">🏥</span>
+                    Health Recommendations
+                </div>
+                <div class="health-grid">
+                    <div class="health-card" style="border-left-color: var(--aqi-unhealthy-sensitive);">
+                        <h4>🏃 Outdoor Activities</h4>
+                        <p>People with respiratory conditions should limit prolonged outdoor exertion. Sensitive groups may experience health effects.</p>
+                    </div>
+                    <div class="health-card" style="border-left-color: var(--accent-cyan);">
+                        <h4>🪟 Ventilation</h4>
+                        <p>Consider using air purifiers indoors. Keep windows closed during peak pollution hours (early morning and evening).</p>
+                    </div>
+                    <div class="health-card" style="border-left-color: var(--aqi-unhealthy-sensitive);">
+                        <h4>😷 Sensitive Groups</h4>
+                        <p>Children, elderly, and people with asthma or heart disease should reduce prolonged outdoor activities. Wear N95 masks if going outside.</p>
+                    </div>
+                    <div class="health-card" style="border-left-color: var(--accent-green);">
+                        <h4>🫁 General Public</h4>
+                        <p>Most people can continue normal outdoor activities. However, consider reducing intense outdoor exercise if you experience symptoms.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Data -->
+            <div class="glass-card historical-section">
+                <div class="card-title">
+                    <span class="icon">📅</span>
+                    Historical AQI Data
+                </div>
+                <div class="historical-grid">
+                    <div class="history-card">
+                        <div class="history-date">Jan 14, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-moderate);">92</div>
+                        <span class="history-category" style="background: rgba(255, 235, 59, 0.2); color: var(--aqi-moderate);">Moderate</span>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-date">Jan 13, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-moderate);">78</div>
+                        <span class="history-category" style="background: rgba(255, 235, 59, 0.2); color: var(--aqi-moderate);">Moderate</span>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-date">Jan 12, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-good);">45</div>
+                        <span class="history-category" style="background: rgba(0, 230, 118, 0.2); color: var(--aqi-good);">Good</span>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-date">Jan 11, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-unhealthy-sensitive);">135</div>
+                        <span class="history-category" style="background: rgba(255, 152, 0, 0.2); color: var(--aqi-unhealthy-sensitive);">Sensitive</span>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-date">Jan 10, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-unhealthy);">168</div>
+                        <span class="history-category" style="background: rgba(244, 67, 54, 0.2); color: var(--aqi-unhealthy);">Unhealthy</span>
+                    </div>
+                    <div class="history-card">
+                        <div class="history-date">Jan 09, 2024</div>
+                        <div class="history-aqi" style="color: var(--aqi-moderate);">88</div>
+                        <span class="history-category" style="background: rgba(255, 235, 59, 0.2); color: var(--aqi-moderate);">Moderate</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Source -->
+            <div class="data-source">
+                📊 Data Source: Central Pollution Control Board (CPCB) | Last Updated: January 15, 2024, 14:00 IST
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🌱 AQI Dashboard - Pure CSS Implementation | Built with HTML & CSS Only</p>
+            <p>Data represents air quality measurements for Ahmedabad, Gujarat, India</p>
+        </footer>
+    </div>
+</body>
+</html>
